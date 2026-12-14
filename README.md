@@ -5,6 +5,25 @@ records a narrow, reproducible observation from a public GitHub release on
 GenLayer. The caller supplies four coordinates. They cannot supply the verdict,
 the release text, a prompt or an arbitrary fetch URL.
 
+## Reproduce the live observations without a wallet
+
+The [tested source revision](https://github.com/Qiu-yuChen/release-witness/blob/144dd69d7d1935c826776ec41ec8fcde2d350108/contracts/ReleaseWitness.py) ran on hosted GenLayer Studio (chain 61999) on 14 December 2026.
+The contract address is `0x34b8A0E2411Ccd256bE9a6e7C612E514931Ded69`.
+Run `python verify_demo.py` after installing the requirements below. It reads both
+historical snapshots and independently checks their labels, exact evidence lines
+and full release body digest against GitHub. It sends no transactions.
+
+| Studio operation | Result | GenLayer transaction ID |
+| --- | --- | --- |
+| Deploy | Success | `0xc877e03f603d3785d7d3cbfef7c02411693e54f9579abe23ef833efc88adad35` |
+| Inspect `proxies` | REMOVED | `0x3e1d32ef2c6a9ea74dca45dee3872ec7daf1032c08f3105f262034892754d9eb` |
+| Inspect `cert` | DEPRECATED | `0xbe435e81a2fc6103b0db0b3d3dd663bd9dea6445d9c0dd9e9d26a9730079a2b4` |
+
+The release body had SHA-256 `7d3e3290d7d499c25bc1eadfe2cd3ba5b843cd9556075c105501b144cecd02f0`.
+All calls used the normal consensus path with leader-only execution disabled.
+The two cases exercise different labels in the same document. They do not
+establish general classification accuracy.
+
 ## Try it with HTTPX
 
 Open the [0.28.0 release](https://github.com/encode/httpx/releases/tag/0.28.0).
