@@ -1,3 +1,4 @@
+# v0.4.0
 # { "Depends": "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0" }
 import genlayer as gl
 import hashlib
@@ -70,13 +71,18 @@ class ReleaseWitness(gl.contract.Contract):
             + json.dumps({"symbol": symbol, "line": line})
         )
 
-        def classify() -> str:
+        def classify() -> int:
             answer = gl.nondet.exec_prompt(prompt)
-            if not isinstance(answer, str) or answer.strip() not in ("REMOVED", "DEPRECATED", "UNCLEAR"):
-                raise gl.vm.UserError("Invalid model label")
-            return answer.strip()
+            token = answer.strip().upper() if isinstance(answer, str) else ""
+            if token == "REMOVED":
+                return 1
+            if token == "DEPRECATED":
+                return 2
+            if token == "UNCLEAR":
+                return 0
+            raise gl.vm.UserError("Invalid model label")
 
-        label = gl.eq_principle.strict_eq(classify)
+        label = ("UNCLEAR", "REMOVED", "DEPRECATED")[gl.eq_principle.strict_eq(classify)]
         self.records[record_id] = json.dumps({
             "key": path, "sha256": digest, "line": line, "label": label,
             "submitted_by": str(gl.message.sender_address)

@@ -32,7 +32,10 @@ def test_record_and_validator_replay(direct_vm, witness, label, monkeypatch):
     witness.inspect_release(*ARGS)
     assert direct_vm.run_validator(index=0)
     assert direct_vm.run_validator(index=1)
-    alternative = "DEPRECATED" if label == "REMOVED" else "REMOVED"
+    direct_vm.clear_mocks()
+    direct_vm.mock_llm("Classify", "  " + label.lower() + "\n")
+    assert direct_vm.run_validator(index=1)
+    alternative = 2 if label == "REMOVED" else 1
     assert not direct_vm.run_validator(index=1, leader_result=alternative)
     direct_vm.clear_mocks()
     source(direct_vm, NOTE + " Edited.")

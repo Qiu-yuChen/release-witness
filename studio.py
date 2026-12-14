@@ -56,7 +56,7 @@ def main():
                                    fees=simulation_fees(client, account))
     print("Transaction", tx, flush=True)
     result = client.wait_for_transaction_receipt(transaction_hash=tx, interval=5000, retries=36)
-    print("Status", result.get("status"), "execution succeeded", tx_execution_succeeded(result))
+    print("Status", result.get("lifecycle", {}).get("state"), "execution succeeded", tx_execution_succeeded(result))
     if not tx_execution_succeeded(result):
         print(str(result.get("consensus_data", ""))[-1100:])
         raise SystemExit(1)
